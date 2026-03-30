@@ -156,10 +156,15 @@ export default function Home() {
             </main>
 
             <footer className="border-t border-zinc-800 mt-12 px-6 py-6">
-              <p className="max-w-3xl mx-auto text-xs text-zinc-500 text-center leading-relaxed">
-                ContractLens is an educational tool and does not replace professional smart contract audits.
-                Always conduct thorough security reviews before deploying contracts to production.
-              </p>
+              <div className="max-w-3xl mx-auto flex flex-col items-center gap-2">
+                <p className="text-xs text-zinc-500 text-center leading-relaxed">
+                  ContractLens is an educational tool and does not replace professional smart contract audits.
+                  Always conduct thorough security reviews before deploying contracts to production.
+                </p>
+                <p className="text-xs text-zinc-600">
+                  Powered by <span className="text-zinc-500">Anthropic Claude</span>
+                </p>
+              </div>
             </footer>
           </div>
         </div>
