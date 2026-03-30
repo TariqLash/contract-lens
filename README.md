@@ -63,7 +63,7 @@ ContractLens is an educational tool. It should not be used as a substitute for a
 
 ## Live Demo
 
-[Coming soon](#)
+https://contract-lens-pi.vercel.app/
 
 ---
 
