@@ -1,13 +1,13 @@
 "use client";
 
-export type OverallRisk = "critical" | "high" | "medium" | "low" | "safe";
+export type OverallRisk = "critical" | "high" | "medium" | "low" | "informational";
 
 export type Stats = {
   critical: number;
   high: number;
   medium: number;
   low: number;
-  info: number;
+  informational: number;
 };
 
 type Props = {
@@ -17,11 +17,11 @@ type Props = {
 };
 
 const riskColor: Record<OverallRisk, string> = {
-  critical: "text-red-400 border-red-800 bg-red-950/40",
-  high:     "text-orange-400 border-orange-800 bg-orange-950/40",
-  medium:   "text-yellow-400 border-yellow-800 bg-yellow-950/40",
-  low:      "text-blue-400 border-blue-800 bg-blue-950/40",
-  safe:     "text-green-400 border-green-800 bg-green-950/40",
+  critical:      "text-red-400 border-red-800 bg-red-950/40",
+  high:          "text-orange-400 border-orange-800 bg-orange-950/40",
+  medium:        "text-yellow-400 border-yellow-800 bg-yellow-950/40",
+  low:           "text-blue-400 border-blue-800 bg-blue-950/40",
+  informational: "text-zinc-400 border-zinc-700 bg-zinc-800/40",
 };
 
 const statConfig: { key: keyof Stats; label: string; color: string }[] = [
@@ -29,7 +29,7 @@ const statConfig: { key: keyof Stats; label: string; color: string }[] = [
   { key: "high",     label: "High",     color: "text-orange-400" },
   { key: "medium",   label: "Medium",   color: "text-yellow-400" },
   { key: "low",      label: "Low",      color: "text-blue-400" },
-  { key: "info",     label: "Info",     color: "text-zinc-400" },
+  { key: "informational", label: "Info", color: "text-zinc-400" },
 ];
 
 export default function RiskSummary({ overallRisk, stats, summary }: Props) {

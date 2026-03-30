@@ -1,6 +1,7 @@
 "use client";
 
 import SeverityBadge, { type Severity } from "./SeverityBadge";
+import { Badge } from "@/components/ui/badge";
 
 export type Finding = {
   title: string;
@@ -18,9 +19,7 @@ export default function FindingCard({ finding }: { finding: Finding }) {
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1.5">
           <h3 className="text-sm font-semibold text-zinc-100">{finding.title}</h3>
-          <span className="inline-block text-xs text-zinc-400 bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5">
-            {finding.category}
-          </span>
+          <Badge variant="outline" className="border-zinc-700 bg-transparent text-zinc-500">{finding.category}</Badge>
         </div>
         <SeverityBadge severity={finding.severity} />
       </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import FindingCard, { type Finding } from "./FindingCard";
 import RiskSummary, { type OverallRisk, type Stats } from "./RiskSummary";
+import { Button } from "@/components/ui/button";
 
 export type AnalysisResult = {
   summary: string;
@@ -25,7 +26,7 @@ function formatReport(result: AnalysisResult): string {
   lines.push("");
   lines.push("Stats");
   lines.push("-".repeat(50));
-  lines.push(`Critical: ${result.stats.critical}  High: ${result.stats.high}  Medium: ${result.stats.medium}  Low: ${result.stats.low}  Info: ${result.stats.info}`);
+  lines.push(`Critical: ${result.stats.critical}  High: ${result.stats.high}  Medium: ${result.stats.medium}  Low: ${result.stats.low}  Info: ${result.stats.informational}`);
 
   if (result.findings.length > 0) {
     lines.push("");
@@ -78,17 +79,14 @@ export default function AnalysisReport({ result }: { result: AnalysisResult }) {
       )}
 
       <div className="flex justify-end pt-2">
-        <button
-          onClick={handleCopy}
-          className="relative flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm text-zinc-300 transition-colors hover:border-zinc-500 hover:text-zinc-100"
-        >
+        <Button onClick={handleCopy} variant="outline" className="relative border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100">
           <span className={`transition-opacity duration-300 ${copied ? "opacity-0" : "opacity-100"}`}>
             Copy Report
           </span>
           <span className={`absolute inset-0 flex items-center justify-center text-green-400 transition-opacity duration-300 ${copied ? "opacity-100" : "opacity-0"}`}>
             Copied!
           </span>
-        </button>
+        </Button>
       </div>
     </div>
   );

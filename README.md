@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ContractLens
 
-## Getting Started
+AI-powered smart contract security analyzer built with Next.js and Claude.
 
-First, run the development server:
+![ContractLens code input](./public/screenshot1.png)
+![ContractLens analysis results](./public/screenshot2.png)
+![ContractLens finding details](./public/screenshot3.png)
+---
+
+## What It Does
+
+ContractLens lets you paste a Solidity smart contract and get an instant AI-generated security audit. It identifies vulnerabilities, classifies findings by severity, and provides concrete remediation recommendations — all without leaving your browser.
+
+## Features
+
+- Paste any Solidity contract and analyze it in seconds
+- Findings categorized by severity: Critical, High, Medium, Low, Informational
+- Overall risk score with a summary and per-severity stats
+- Copy report as plain text
+- Save and revisit analyses within a session
+- Rename and organize saved analyses via the sidebar
+- Demo contracts preloaded (VulnerableVault and SecureVault) to explore findings immediately
+- Accent color customization
+- IP-based rate limiting (5 requests/hour)
+
+## Tech Stack
+
+- **Framework** — Next.js 16 (App Router)
+- **Language** — TypeScript
+- **AI** — Anthropic Claude (`claude-sonnet-4-20250514`) via `@anthropic-ai/sdk`
+- **Styling** — Tailwind CSS v4 + shadcn/ui
+- **Font** — JetBrains Mono
+
+## How to Run Locally
 
 ```bash
+# 1. Clone the repo
+git clone https://github.com/TariqLash/contract-lens.git
+cd contract-lens
+
+# 2. Install dependencies
+npm install
+
+# 3. Set up environment
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env.local
+
+# 4. Start the dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How It Works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Paste** — you paste a Solidity contract into the editor
+2. **API route** — the client POSTs the code to `/api/analyze`
+3. **Claude** — the route calls `claude-sonnet-4-20250514` with a system prompt that instructs it to act as a senior Solidity auditor and return structured JSON
+4. **Render** — the response is parsed and rendered as a risk summary, severity stats, and individual finding cards
 
-## Learn More
+## Limitations
 
-To learn more about Next.js, take a look at the following resources:
+ContractLens is an educational tool. It should not be used as a substitute for a professional smart contract audit. AI-generated findings may be incomplete, incorrect, or miss context-specific vulnerabilities. Always conduct thorough security reviews — including manual auditing and formal verification where appropriate — before deploying contracts to production.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Live Demo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+[Coming soon](#)
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with [Claude](https://anthropic.com) and [Next.js](https://nextjs.org).

@@ -6,6 +6,59 @@ import Anthropic, {
 } from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 
+// ---------------------------------------------------------------------------
+// Rate limiter
+// ---------------------------------------------------------------------------
+
+const WINDOW_MS = 60 * 60 * 1000; // 1 hour
+const MAX_REQUESTS = 5;
+
+type RateLimitEntry = { count: number; windowStart: number };
+const rateLimitMap = new Map<string, RateLimitEntry>();
+
+// Purge entries whose window has fully expired — called on every request so
+// the Map never accumulates stale IPs indefinitely.
+function purgeExpired() {
+  const now = Date.now();
+  for (const [ip, entry] of rateLimitMap) {
+    if (now - entry.windowStart >= WINDOW_MS) rateLimitMap.delete(ip);
+  }
+}
+
+function getIp(request: NextRequest): string {
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown"
+  );
+}
+
+/** Returns milliseconds until the window resets, or 0 if the request is allowed. */
+function checkRateLimit(ip: string): number {
+  purgeExpired();
+  const now = Date.now();
+  const entry = rateLimitMap.get(ip);
+
+  if (!entry || now - entry.windowStart >= WINDOW_MS) {
+    rateLimitMap.set(ip, { count: 1, windowStart: now });
+    return 0;
+  }
+
+  if (entry.count >= MAX_REQUESTS) {
+    return WINDOW_MS - (now - entry.windowStart);
+  }
+
+  entry.count += 1;
+  return 0;
+}
+
+function formatRetryAfter(ms: number): string {
+  const minutes = Math.ceil(ms / 60_000);
+  return minutes === 1 ? "1 minute" : `${minutes} minutes`;
+}
+
+// ---------------------------------------------------------------------------
+// Anthropic client
+// ---------------------------------------------------------------------------
+
 const CHAR_LIMIT = 15_000;
 const MODEL = "claude-sonnet-4-20250514";
 
@@ -44,7 +97,26 @@ Rules:
 - If the contract has no issues, return an empty findings array with overallRisk "informational"
 - Do not hallucinate findings — only report genuine issues`;
 
+// ---------------------------------------------------------------------------
+// Route handler
+// ---------------------------------------------------------------------------
+
 export async function POST(request: NextRequest) {
+  const ip = getIp(request);
+  const retryAfterMs = checkRateLimit(ip);
+
+  if (retryAfterMs > 0) {
+    return Response.json(
+      {
+        error: `Rate limit reached. You can make ${MAX_REQUESTS} requests per hour. Try again in ${formatRetryAfter(retryAfterMs)}.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) },
+      }
+    );
+  }
+
   let code: string;
   try {
     const body = await request.json();
@@ -82,7 +154,6 @@ export async function POST(request: NextRequest) {
     const raw =
       message.content[0].type === "text" ? message.content[0].text.trim() : "";
 
-    // Strip markdown code fences if the model wraps the output anyway
     const jsonStr = raw.startsWith("```")
       ? raw.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "").trim()
       : raw;
